@@ -1,5 +1,4 @@
 /* I have received help in putting this code together from geeksforgeeks and stackoverflow */
-
 let scoreStorage;
 try {
   scoreStorage = window.sessionStorage;
