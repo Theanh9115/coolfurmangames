@@ -48,15 +48,12 @@
         </div>
       </nav>
     </header>
-    
+
     <main class="local-scores">
       <h1>Local Scores</h1>
-      <p class="scores-description">
-        Your personal best scores, saved on this browser!
-      </p>
+      <p class="scores-description">Your personal best scores for this tab.</p>
 
       <div class="scores-container">
-
         <!-- Paladin Jump -->
         <div class="score-card">
           <div class="game-info">
@@ -71,27 +68,21 @@
 
         <!-- Tic Tac Toe -->
         <div class="score-card ttt-card">
-          <div class="game-info">
-            <h2>Tic Tac Toe</h2>
-            <p>Your Match Results</p>
+          <div class="game-info-filters">
+            <div class="game-info">
+              <h2>Tic Tac Toe</h2>
+              <p>Personal Best</p>
+            </div>
+            <div class="ttt-filters">
+              <select id="ttt-difficulty" aria-label="Tic Tac Toe difficulty">
+                <option value="ttt-easy-score">Easy</option>
+                <option value="ttt-hard-score">Hard</option>
+              </select>
+            </div>
           </div>
-
-          <div class="ttt-filters">
-            <select id="ttt-size">
-              <option value="3x3">3X3</option>
-              <option value="7x7">7X7</option>
-            </select>
-
-            <select id="ttt-difficulty">
-              <option value="easy">Easy</option>
-              <option value="hard">Hard</option>
-            </select>
-          </div>
-
-          <div class="ttt-stats">
-            <span>Wins: <b id="ttt-wins">0</b></span>
-            <span>Draws: <b id="ttt-draws">0</b></span>
-            <span>Losses: <b id="ttt-losses">0</b></span>
+          <div class="score-value">
+            <span id="ttt-score" aria-live="polite">0</span>
+            <small>wins</small>
           </div>
         </div>
 
@@ -106,16 +97,11 @@
             <small>points</small>
           </div>
         </div>
-
       </div>
 
-      <button id="reset-scores" type="button">
-        Reset Scores
-      </button>
+      <button id="reset-scores" type="button">Reset Scores</button>
 
-      <p class="scores-note">
-        Scores are saved locally on this browser.
-      </p>
+      <p class="scores-note">Scores are saved for this tab's session.</p>
     </main>
 
     <script src="./static/js/main.js"></script>

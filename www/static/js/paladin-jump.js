@@ -13,8 +13,8 @@ const gameCard = document.querySelector(".start-game-card");
 // Initialize sprite sheet
 const spriteSheet = new Image();
 const backgroundImg = new Image();
-spriteSheet.src = "/static/img/pj-sprites.png";
-backgroundImg.src = "/static/img/pj-background.png";
+spriteSheet.src = "./static/img/pj-sprites.png";
+backgroundImg.src = "./static/img/pj-background.png";
 
 // Game window variables and parameters
 gameWindow.width = gameWindow.clientWidth;
@@ -211,10 +211,16 @@ function checkBounds() {
     // Move platforms and lock player height upon progression
     if (playerY < gameWindow.height / 2) {
         playerY = gameWindow.height / 2;
+        const previousScore = Math.trunc(score);
 
         for (const platform of platforms) {
             platform.y -= playerYVel * deltaTimeMultiplier;
             score += 0.1 * deltaTimeMultiplier;
+        }
+
+        const currentScore = Math.trunc(score);
+        if (currentScore > previousScore) {
+            saveBestScore("jump-score", currentScore);
         }
     }
 

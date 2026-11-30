@@ -8,7 +8,7 @@ const buttonDisplay = window.getComputedStyle(ff);
 const pipeW = 150;
 const pipeH = 300;
 const pipeSpeed = 1.5;
-let clicked = false;
+let animationFrame = null;
 let gameOver = false;
 let score = 0;
 let lives = 3;
@@ -18,18 +18,18 @@ const pipeN = new Image();
 const pipeS = new Image();
 const sqrlImg = new Image();
 const heart = new Image();
-const pass50 = new Audio("/static/audio/ff-pipe-pass.mp3");
-const bgm = new Audio("/static/audio/alt-bgm.mp3");
-const lastLife = new Audio("/static/audio/final-life.mp3")
+const pass50 = new Audio("./static/audio/ff-pipe-pass.mp3");
+const bgm = new Audio("./static/audio/alt-bgm.mp3");
+const lastLife = new Audio("./static/audio/final-life.mp3")
 
 pass50.volume = .3;
 bgm.volume = .2;
 lastLife.volume = .2;
 
-heart.src = "/static/img/heart-life.png";
-sqrlImg.src = "/static/img/squirrel-standing.png";
-pipeN.src = "/static/img/northpipe.png";
-pipeS.src = "/static/img/southpipe.png";
+heart.src = "./static/img/heart-life.png";
+sqrlImg.src = "./static/img/squirrel-standing.png";
+pipeN.src = "./static/img/northpipe.png";
+pipeS.src = "./static/img/southpipe.png";
 
 let squirrel = {
     x: 50,
@@ -93,6 +93,13 @@ function Sounds(){
 
 // most of this was made by Claude with my own changes to make collision kinda work 
 function drawPipes(){
+    const top = squirrel.y - squirrel.radius * .8;
+    const bottom = squirrel.y + squirrel.radius * .8;
+    if (top >= canvas.height || bottom <= 0) {
+        loseLife();
+        return;
+    }
+
     // adds to pipe 
     if (pipe.length == 0 || pipe[pipe.length - 1].x < canvas.width - 300){
         makePipe();}
@@ -117,41 +124,26 @@ function drawPipes(){
         // hitbox
         const left = squirrel.x - squirrel.radius * .8;
         const right = squirrel.x + squirrel.radius * .8;
-        const top = squirrel.y - squirrel.radius * .8;
-        const bottom = squirrel.y + squirrel.radius * .8;
 
         // collision 
         const insidePipe = right > p.x + pipeW / 2 && left < p.x + pipeW * 2;
         const hitsPipe = top > p.topGap + pipeGap / 1.5 || bottom + pipeGap / 2 < p.topGap;
 
         if (hitsPipe && insidePipe) {
-            console.log(top, right, p.x + pipeW, p.topGap + pipeGap / 1.5)
-            lives -= 1;
-            restartGame();
+            loseLife();
+            return;
         }
 
-        // hitting the bottom or top of canvas
-        if (top >= canvas.height || bottom <= -canvas.height){
-            lives -= 1;
-            restartGame();
-        }
         // updates score
         if (!p.passed && p.x + pipeGap < left) {
             p.passed = true;
-            score += 10;}}
+            score += 10;
+            saveBestScore("flappy-score", score);
+        }
+    }
 
-        // remove pipes that are off-screen
-        pipe = pipe.filter(p => p.x + pipeW > 0);
-}
-
-function instructions(){
-    clicked = true;
-    context.font = "30px Sans";
-    context.fillStyle = "#3f1954";
-    context.fillText("Welcome to Flappy Furman!", 
-        canvas.width / 2 - 150, canvas.height / 2);
-    context.fillText("Click to start.", 
-        canvas.width / 2 - 150, canvas.height / 2 + 30)
+    // remove pipes that are off-screen
+    pipe = pipe.filter(p => p.x + pipeW > 0);
 }
 
 function deathScreen(){
@@ -162,68 +154,71 @@ function deathScreen(){
 }
 
 function moveUp(){
-    squirrel.y -= 40;
+    if (animationFrame !== null) {
+        squirrel.y -= 40;
+    }
 }
 
-function startGame(){
-    if (!clicked){
-        instructions();
-    }
-    if (!gameOver){
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        drawSquirrel();
-        drawPipes();
-        Sounds();
-        // drawLives();
-        
-        squirrel.y += squirrel.gravity;
-        context.fillStyle = "#000";
-        context.font = "20px Fredoka";
-        context.fillText("Score : " + score, 10, canvas.height - 10);
-        context.fillText("Lives :" + lives, canvas.height, canvas.height - 270);
-        requestAnimationFrame(startGame);
-    }
-    else{
+function drawFrame() {
+    animationFrame = null;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    drawSquirrel();
+    drawPipes();
+
+    if (gameOver) {
         context.clearRect(0, 0, canvas.width, canvas.height);
         lastLife.muted = true;
         deathScreen();
+        return;
     }
+
+    Sounds();
+    squirrel.y += squirrel.gravity;
+    context.fillStyle = "#000";
+    context.font = "20px Fredoka";
+    context.fillText("Score : " + score, 10, canvas.height - 10);
+    context.fillText("Lives :" + lives, canvas.height, canvas.height - 270);
+    animationFrame = requestAnimationFrame(drawFrame);
 }
 
-function restartGame() {
-    if (lives == 0){
+function loseLife() {
+    lives--;
+    if (lives === 0) {
         gameOver = true;
-    }
-    else{
+    } else {
         squirrel.y = canvas.height / 2;
-        // deleteLife();
         pipe = [];
     }
 }
 
 document.addEventListener("keydown", function (e) {
-    if (e.code === "Space" || e.code === "Enter")
-    moveUp();
+    if (e.code === "Space" || e.code === "Enter") {
+        moveUp();
+    }
 })
 
 const start = document.getElementById("ff-start");
 const end = document.getElementById("ff-end");
 
-start.addEventListener("click", () =>
-    { startGame(); });
+start.addEventListener("click", () => {
+    if (animationFrame === null && !gameOver) {
+        drawFrame();
+    }
+});
 
-end.addEventListener("click", () =>{ 
-        gameOver = false;
-        lives = 3;
-        clicked = false;
-        score = 0;
-        lastLife.muted = true;
-        startGame();
-})
+end.addEventListener("click", () => {
+    if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+    }
+    gameOver = false;
+    lives = 3;
+    score = 0;
+    pipe = [];
+    squirrel.y = canvas.height / 2;
+    lastLife.muted = true;
+    bgm.muted = false;
+    pass50.muted = false;
+    drawFrame();
+});
 
-// mobile movement 
-if (screen.width <= 480 && clicked) {
-    context.addEventListener("touchend", () => {
-        moveUp();
-    })
-}
+canvas.addEventListener("touchend", moveUp);
