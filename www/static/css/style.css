@@ -108,52 +108,68 @@ button {
 ======================================== */
 
 #game-selection {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  padding: 50px;
-  border-radius: 100px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 32px;
   background-color: #f1e7f8;
   gap: 20px;
 }
 
 .game-card {
-  flex: 0 0;
   position: relative;
   display: flex;
   justify-content: center;
-  width: 375px;
-  margin: 50px 0;
-  padding: 15px;
-  border-radius: 50px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 20px;
   background-color: white;
 }
 
 .game-button {
   display: flex;
   justify-content: center;
-  margin: 20px;
+  width: 100%;
+  min-width: 0;
   padding: 1px;
   border: 10px double #582c83;
   border-radius: 10px;
 }
 
 .game-img {
-  width: 300px;
-  height: 300px;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  object-fit: cover;
   filter: blur(5px);
 }
 
 .game-desc {
   position: absolute;
-  bottom: 200px;
-  margin: auto;
-  width: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(100% - 48px);
+  padding: 8px;
   background-color: white;
   border-radius: 20px;
   text-decoration: underline 1px;
   text-align: center;
   pointer-events: none;
+}
+
+@media (max-width: 1000px) {
+  #game-selection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  #game-selection {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
 }
 
 /* ========================================
