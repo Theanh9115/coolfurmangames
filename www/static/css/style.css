@@ -1837,6 +1837,13 @@ li {
   margin: 0 auto 20px;
 }
 
+.wordle-score {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 .wordle-game .wordle-new-game:disabled {
   opacity: 0.6;
   cursor: wait;

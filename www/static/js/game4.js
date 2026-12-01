@@ -7,8 +7,19 @@ const board = document.querySelector(".wordle-board");
 const keyboard = document.querySelector(".wordle-keyboard");
 const message = document.querySelector(".wordle-message");
 const newGameButton = document.querySelector(".wordle-new-game");
+const scoreCounter = document.getElementById("wordle-score");
 const BASE_URL = "https://wordotron.com";
 let answerWord = "";
+let score = 0;
+try {
+  const savedScore = Number(scoreStorage?.getItem("wordle-score"));
+  if (Number.isSafeInteger(savedScore) && savedScore > 0) {
+    score = savedScore;
+  }
+} catch {
+  // Keep the counter working when session storage is unavailable.
+}
+scoreCounter.textContent = score;
 
 async function isValidWord(word) {
   const response = await fetch(`${BASE_URL}/api/v1/check-word`, {
@@ -203,6 +214,9 @@ async function enterKey(key) {
 
       if (guess === answerWord) {
         isGameOver = true;
+        score++;
+        scoreCounter.textContent = score;
+        saveBestScore("wordle-score", score);
         message.textContent = "You win! Click New Game to play again.";
       } else if (currentRow === rowCount) {
         isGameOver = true;
