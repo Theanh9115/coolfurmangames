@@ -1432,6 +1432,9 @@ body.dark .menu-toggle span {
 /* Score Cards */
 
 .score-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1448,18 +1451,37 @@ body.dark .menu-toggle span {
 
 .paladin-card {
   --game-accent: #8052a0;
+  --game-image: url("../img/paladin.png");
 }
 
 .ttt-card {
   --game-accent: #e89b35;
+  --game-image: url("../img/tictactoe.png");
 }
 
 .flappy-card {
   --game-accent: #4298c7;
+  --game-image: url("../img/flappy.png");
 }
 
 .wordle-card {
   --game-accent: #65a765;
+  --game-image: url("../img/wordle.png");
+}
+
+.score-card::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: 0;
+  background: var(--game-image) center / cover no-repeat;
+  filter: blur(1px);
+  opacity: 0.3;
+}
+
+.score-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .score-card:hover {
@@ -1672,12 +1694,27 @@ body.dark #reset-scores:hover {
 
 @media (max-width: 800px) {
   .ttt-card {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .game-info-filters {
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .game-info h2,
+  .game-info p {
+    white-space: nowrap;
   }
 
   .ttt-filters {
     flex-wrap: wrap;
+  }
+
+  .ttt-filters select {
+    flex: 0 0 auto;
   }
 }
 
@@ -1697,27 +1734,34 @@ body.dark #reset-scores:hover {
   }
 
   .score-card {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     padding: 20px;
     gap: 15px;
   }
 
   .game-info h2 {
-    font-size: 21px;
+    font-size: 18px;
   }
 
   .score-value {
-    align-items: flex-start;
+    align-items: flex-end;
+    flex: 0 0 auto;
   }
 
   .ttt-filters {
-    width: 100%;
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .ttt-filters select {
-    flex: 1;
+    width: auto;
     min-width: 0;
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    font-size: 13px;
   }
 
   .ttt-stats {
