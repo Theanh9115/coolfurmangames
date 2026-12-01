@@ -7,6 +7,12 @@ const end = document.getElementById("ff-end");
 const pipeW = 150;
 const pipeH = 300;
 
+// Delta time variables
+const fps = 59;
+const frameInterval = 1000 / fps;
+let previousTime = performance.now();
+let deltaTime, deltaTimeMultiplier;
+
 let pipeSpeed = 1.5;
 let clicked = false;
 let gameOver = false;
@@ -28,15 +34,15 @@ lastLife.volume = .2;
 
 heart.src = "/static/img/heart-life.png";
 sqrlImg.src = "/static/img/squirrel-standing.png";
-pipeN.src = "/static/img/northpipe.png";
-pipeS.src = "/static/img/southpipe.png";
+pipeN.src = "/static/img/pipeNorth.png";
+pipeS.src = "/static/img/pipeSouth.png";
 
 let squirrel = {
     x: 50,
     y: canvas.height / 2,
     radius: 20,
     gravity: 1.75,
-    velocity: -2,
+    velocity: -4,
 };
 
 let hearts = {
@@ -51,27 +57,16 @@ function drawSquirrel() {
 }
 
 //creates three seperate hearts
-function drawLives(){
-    context.drawImage(heart, hearts.x - 20, hearts.y, 20, 20);
-    context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
+function drawLives(lives){
+    if (lives == 3){
+        context.drawImage(heart, hearts.x - 20, hearts.y, 20, 20);
+        context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
+    }
+    if (lives == 2){
+        context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
+    }
     context.drawImage(heart, hearts.x - 60, hearts.y, 20, 20);
 
-    // for (i in new Range(0, 3)){
-    //     if (i == lives){
-    //         context.clearRect(hearts.x - 60 * i, hearts.y, 20, 20)
-    //     }}
-    if (lives == 3){
-        return
-    }
-    else if (lives == 2){
-        context.clearRect(hearts.x - 60, hearts.y, 20, 20)
-    }
-    else if (lives == 1){
-        context.clearRect(hearts.x - 40, hearts.y, 20, 20)
-    }
-    else{
-        context.clearRect(hearts.x - 20, hearts.y, 20, 20)
-    }
 }
 
 function makePipe(){
@@ -152,16 +147,25 @@ function deathScreen(){
 }
 
 function moveUp(){
-    squirrel.y -= 40;
+    squirrel.y -= 40 * deltaTimeMultiplier;
 }
 
-function startGame(){
+function startGame(currentTime){
     if (!gameOver){
         context.clearRect(0, 0, canvas.width, canvas.height);
         drawSquirrel();
         drawPipes();
         Sounds();
-        drawLives()
+        drawLives(lives)
+
+        // Delta time variables
+        deltaTime = 0;
+        deltaTimeMultiplier = 1;
+
+        // Matching frame rates
+        deltaTime = currentTime - previousTime;
+        deltaTimeMultiplier = deltaTime / frameInterval;
+        previousTime = currentTime;
 
         squirrel.y += squirrel.gravity;
         context.fillStyle = "#000";
