@@ -688,6 +688,7 @@ button {
 
 .game-instructions summary {
   padding: 14px 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -704,16 +705,19 @@ button {
 .game-instructions-content {
   padding: 0 18px 16px;
   color: #685575;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .game-instructions-content h2 {
   margin: 14px 0 4px;
   color: #582c83;
-  font-size: 1rem;
+  font-size: 1.125rem;
 }
 
 .game-instructions-content p {
-  margin: 4px 0;
+  margin: 8px 0;
+  font-size: inherit;
 }
 
 .game-instructions-content ul {

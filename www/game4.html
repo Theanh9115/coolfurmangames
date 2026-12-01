@@ -57,6 +57,24 @@
         <p class="wordle-message" role="status"></p>
         <div class="wordle-keyboard" role="group" aria-label="On-screen keyboard"></div>
       </section>
+      <section class="game-instructions" aria-label="Wordle instructions">
+        <details open>
+          <summary>How to Play</summary>
+          <div class="game-instructions-content">
+            <p>Guess the hidden five-letter word in six tries.</p>
+            <h2>Controls</h2>
+            <p>Type with your keyboard or tap the on-screen keys. Press Enter to submit a five-letter word, and Backspace (⌫) to delete a letter. Each guess must be a valid word.</p>
+            <h2>Letter colors</h2>
+            <ul>
+              <li><strong>Green:</strong> The letter is in the correct spot.</li>
+              <li><strong>Yellow:</strong> The letter is in the word, but in a different spot.</li>
+              <li><strong>Gray:</strong> The letter is not in the word, or your guess uses it more times than the answer does.</li>
+            </ul>
+            <h2>Score and new games</h2>
+            <p>Each win adds 1 point to your score. Click New Game for a fresh word. Your total is saved for this tab's session and also appears on Local Scores.</p>
+          </div>
+        </details>
+      </section>
     </main>
     <script src="./static/js/main.js"></script>
     <script src="./static/js/game4.js"></script>
