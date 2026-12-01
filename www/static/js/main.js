@@ -18,7 +18,7 @@ function saveBestScore(key, score) {
 
 const resetScoresButton = document.getElementById("reset-scores");
 if (resetScoresButton) {
-  const scoreElements = document.querySelectorAll("#jump-score, #flappy-score");
+  const scoreElements = document.querySelectorAll("#jump-score, #flappy-score, #wordle-score");
   const tttDifficulty = document.getElementById("ttt-difficulty");
   const tttScore = document.getElementById("ttt-score");
 
