@@ -1436,9 +1436,26 @@ body.dark .menu-toggle span {
   background-color: #f1e7f8;
   border: 2px solid #c1a3de;
   border-radius: 15px;
+  box-shadow: inset 8px 0 var(--game-accent, #c1a3de);
   transition:
     transform 0.2s,
     border-color 0.2s;
+}
+
+.paladin-card {
+  --game-accent: #8052a0;
+}
+
+.ttt-card {
+  --game-accent: #e89b35;
+}
+
+.flappy-card {
+  --game-accent: #4298c7;
+}
+
+.wordle-card {
+  --game-accent: #65a765;
 }
 
 .score-card:hover {
