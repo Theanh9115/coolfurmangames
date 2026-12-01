@@ -46,6 +46,7 @@ let gameOver = false;
 let computerMoveTimeout = null;
 let playAgainstComputer = false;
 let computerDifficulty = "easy";
+const computerWins = { easy: 0, hard: 0 };
 
 /**
  * Updates the turn and score indicators to reflect the current game state.
@@ -54,9 +55,11 @@ let computerDifficulty = "easy";
  * multiplayer mode, both players' totals are displayed side by side.
  */
 function updateUI() {
-  turnIndicator.textContent = `${playerTurn.mark} to move`;
+  if (!gameOver) {
+    turnIndicator.textContent = `${playerTurn.mark} to move`;
+  }
   if (playAgainstComputer) {
-    scoreIndicator.textContent = `Score: ${p1Score}`;
+    scoreIndicator.textContent = `Score: ${computerWins[computerDifficulty]}`;
   } else {
     scoreIndicator.textContent = `Player 1 Score: ${p1Score} | Player 2 Score: ${p2Score}`;
   }
@@ -199,9 +202,17 @@ function makeMove(index) {
   if (checkWinner(index, currentPlayer)) {
     gameOver = true;
 
-    if (currentPlayer === player1) {
+    if (playAgainstComputer) {
+      if (currentPlayer === player1) {
+        computerWins[computerDifficulty]++;
+        saveBestScore(
+          `ttt-${computerDifficulty}-score`,
+          computerWins[computerDifficulty],
+        );
+      }
+    } else if (currentPlayer === player1) {
       p1Score++;
-    } else if (!playAgainstComputer) {
+    } else {
       p2Score++;
     }
 
@@ -264,6 +275,7 @@ function setDifficulty(difficulty) {
     );
   });
 
+  updateUI();
   if (playAgainstComputer && playerTurn === player2) {
     clearTimeout(computerMoveTimeout);
     computerMoveTimeout = null;
