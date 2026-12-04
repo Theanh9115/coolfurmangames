@@ -2,12 +2,7 @@
     <h1 id="game-title">Flappy Furman</h1>
     <div id = "game-3">
         <canvas id="flappy-furman"></canvas>
-        <div id = "ff-buttons">
-            <button id="ff-start">Start Game</button>
-            <button id="ff-end">Reset Game</button>
-        </div>
-    </div>
-    <section class="game-instructions" aria-labelledby="flappy-instructions-title">
+            <section class="game-instructions" aria-labelledby="flappy-instructions-title">
         <details>
             <summary id="flappy-instructions-title">How to play Flappy Furman</summary>
             <div class="game-instructions-content">
@@ -24,4 +19,10 @@
             </div>
         </details>
     </section>
+        <div id = "ff-buttons">
+            <button id="ff-start">Start Game</button>
+            <button id="ff-end">Reset Game</button>
+        </div>
+    </div>
+
 </main>

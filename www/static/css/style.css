@@ -311,6 +311,7 @@ article {
   height: 300px;
   background-image: url("/static/img/flappybg.png");
   background-size: cover;
+  touch-action: manipulation;
 }
 
 #ff-buttons {
@@ -482,6 +483,7 @@ article {
   align-self: center;
   margin-right: 10px;
   margin-top: 5px;
+  border: 2px solid #582c83;
 }
 
 .heading-mobile {

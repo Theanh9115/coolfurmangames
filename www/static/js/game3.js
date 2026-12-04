@@ -120,9 +120,8 @@ function drawPipes() {
     p.x -= pipeSpeed;
 
     //ramping up speed
-    if (score == 50 || score == 100 || score == 200) {
-      pipeSpeed += 0.005;
-    }
+    pipeSpeed += 0.0005;
+
 
     // hitbox
     const left = squirrel.x - squirrel.radius * 0.8;
@@ -182,26 +181,18 @@ function startGame(currentTime){
         deltaTimeMultiplier = deltaTime / frameInterval;
         previousTime = currentTime;
 
-    squirrel.y += squirrel.gravity;
-    context.fillStyle = "#000";
-    context.font = "20px Fredoka";
-    context.fillText("Score : " + score, 10, canvas.height - 10);
-    context.fillText("Lives : ", canvas.height, canvas.height - 270);
-    requestAnimationFrame(startGame);
-  } else {
+        squirrel.y += squirrel.gravity;
+        context.fillStyle = "#000";
+        context.font = "20px Fredoka";
+        context.fillText("Score : " + score, 10, canvas.height - 10);
+        context.fillText("Lives : ", canvas.height, canvas.height - 270);
+        requestAnimationFrame(startGame);
+  }
+  else {
     context.clearRect(0, 0, canvas.width, canvas.height);
     lastLife.muted = true;
     deathScreen();
-    return;
   }
-
-  Sounds();
-  squirrel.y += squirrel.gravity;
-  context.fillStyle = "#000";
-  context.font = "20px Fredoka";
-  context.fillText("Score : " + score, 10, canvas.height - 10);
-  context.fillText("Lives :" + lives, canvas.height, canvas.height - 270);
-  animationFrame = requestAnimationFrame(drawFrame);
 }
 
 function loseLife() {
@@ -209,6 +200,7 @@ function loseLife() {
   if (lives === 0) {
     gameOver = true;
   } else {
+    pipeSpeed / 1.25;
     squirrel.y = canvas.height / 2;
     pipe = [];
   }
@@ -221,27 +213,23 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
-start.addEventListener(
-  "click",
-  () => {
-    startGame();
-  },
+start.addEventListener("click",() => {
+    startGame();},
   { once: true },
 );
 
 end.addEventListener("click", () => {
   if (animationFrame !== null) {
-    cancelAnimationFrame(animationFrame);
-  }
-  gameOver = false;
-  lives = 3;
-  score = 0;
-  pipe = [];
-  squirrel.y = canvas.height / 2;
-  lastLife.muted = true;
-  bgm.muted = false;
-  pass50.muted = false;
-  drawFrame();
+    cancelAnimationFrame(animationFrame);}
+    gameOver = false;
+    lives = 3;
+    score = 0;
+    pipe = [];
+    squirrel.y = canvas.height / 2;
+    lastLife.muted = true;
+    bgm.muted = false;
+    pass50.muted = false;
+    startGame();
 });
 
 canvas.addEventListener("touchend", moveUp);
