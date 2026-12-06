@@ -1,6 +1,7 @@
 from flask import Flask, request, render_template   
 from pathlib import Path
 import sqlite3
+from datetime import date
 
 app = Flask(__name__)
 
@@ -92,3 +93,17 @@ def get_game(game_name):
 
     return render_template("games.html", game_name=game_name, games=games, scripts=scripts)
     
+@app.route("/pj-submit-score", methods=['POST'])
+def pj_submit_score():
+    req = request.json
+    username = req["username"]
+    score = req["score"]
+    today = date.today()
+
+    query = f"INSERT INTO scores (username, game1_score, date) VALUES (?, ?, ?);"
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(query, (username, score, today))
+    conn.close()
+
+    return "0"

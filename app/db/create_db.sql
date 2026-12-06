@@ -1,9 +1,9 @@
 CREATE TABLE IF NOT EXISTS scores (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL,
-    game1_score INTEGER NOT NULL,
-    game2_score INTEGER NOT NULL,
-    game3_score INTEGER NOT NULL,
+    game1_score INTEGER,
+    game2_score INTEGER,
+    game3_score INTEGER,
     date TEXT NOT NULL
 );
 
