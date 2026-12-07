@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template   
+from flask import Flask, request, render_template, jsonify
 from pathlib import Path
 import sqlite3
 from datetime import date
@@ -100,10 +100,11 @@ def pj_submit_score():
     score = req["score"]
     today = date.today()
 
-    query = f"INSERT INTO scores (username, game1_score, date) VALUES (?, ?, ?);"
+    query = "INSERT INTO scores (username, game1_score, date) VALUES (?, ?, ?);"
 
     conn = sqlite3.connect(DB_PATH)
     conn.execute(query, (username, score, today))
+    conn.commit()
     conn.close()
 
-    return "0"
+    return jsonify("0")
