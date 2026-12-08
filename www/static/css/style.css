@@ -330,6 +330,29 @@ article {
   touch-action: manipulation;
 }
 
+#ff-death-screen{
+  justify-self: center;
+  width: 450px;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  border: 2px solid #2a5eb9;
+  text-align: center;
+  background-color: #7aa9ea;
+}
+
+#ff-death-screen h1{
+  color: #613f6e;
+  font-size: 40px;
+}
+
+#ff-death-screen h2{
+  color:#582c83;
+  font-size: 40px;
+}
+
 #ff-buttons {
   text-align: center;
   display: flex;
@@ -358,6 +381,7 @@ article {
   border-radius: 30px;
   font-weight: 800;
 }
+
 
 @media only screen and (max-width: 600px) {
   #flappy-furman {
@@ -500,6 +524,7 @@ article {
   margin-right: 10px;
   margin-top: 5px;
   border: 2px solid #582c83;
+  border-radius: 5px
 }
 
 .heading-mobile {

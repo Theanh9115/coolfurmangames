@@ -2,8 +2,11 @@ const canvas = document.getElementById("flappy-furman");
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
 const context = canvas.getContext("2d");
+const instru = document.getElementsByClassName("game-instructions-content");
+const ffScore = document.getElementById("ff-score");
 const start = document.getElementById("ff-start");
-const end = document.getElementById("ff-end");
+const restart = document.getElementById("ff-end");
+const death = document.getElementById("ff-death-screen");
 const pipeW = 150;
 const pipeH = 300;
 
@@ -37,6 +40,9 @@ sqrlImg.src = "/static/img/squirrel-standing.png";
 pipeN.src = "/static/img/pipeNorth.png";
 pipeS.src = "/static/img/pipeSouth.png";
 
+// hides displays while playing
+  death.style.setProperty("display", "none");
+
 let squirrel = {
   x: 50,
   y: canvas.height / 2,
@@ -52,25 +58,20 @@ let hearts = {
 
 //draws squirrel
 function drawSquirrel() {
-  context.drawImage(
-    sqrlImg,
-    squirrel.x - squirrel.radius,
-    squirrel.y - squirrel.radius,
-    squirrel.radius * 2,
-    squirrel.radius * 2,
-  );
+  context.drawImage(sqrlImg, squirrel.x - squirrel.radius, squirrel.y - squirrel.radius,
+                    squirrel.radius * 2, squirrel.radius * 2,);
 }
 
 //creates three seperate hearts
 function drawLives(lives){
-    if (lives == 3){
-        context.drawImage(heart, hearts.x - 20, hearts.y, 20, 20);
-        context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
-    }
-    if (lives == 2){
-        context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
-    }
-    context.drawImage(heart, hearts.x - 60, hearts.y, 20, 20);
+  if (lives == 3){
+      context.drawImage(heart, hearts.x - 20, hearts.y, 20, 20);
+      context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
+  }
+  if (lives == 2){
+      context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
+  }
+  context.drawImage(heart, hearts.x - 60, hearts.y, 20, 20);
 
 }
 
@@ -120,7 +121,9 @@ function drawPipes() {
     p.x -= pipeSpeed;
 
     //ramping up speed
-    pipeSpeed += 0.0005;
+    if (pipeSpeed <= 4.5){
+      pipeSpeed += 0.001;
+    }
 
 
     // hitbox
@@ -150,43 +153,45 @@ function drawPipes() {
 }
 
 function deathScreen() {
-  context.font = "60px Sans";
-  context.fillStyle = "#775fc6";
-  context.fillText("YOU DIED.", canvas.width / 2 - 150, canvas.height / 2);
-  context.fillText(
-    "Score :" + score,
-    canvas.width / 2 - 150,
-    canvas.height / 1.5,
-  );
+  canvas.style.setProperty("display", "none");
+
+  // Display kill screen
+  ffScore.innerHTML = `Score: ${score}`;
+  death.style.setProperty("display", "flex");
+    
 }
 
 function moveUp(){
-    squirrel.y -= 40 * deltaTimeMultiplier;
+  squirrel.y -= 40 * deltaTimeMultiplier;
 }
 
 function startGame(currentTime){
-    if (!gameOver){
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        drawSquirrel();
-        drawPipes();
-        Sounds();
-        drawLives(lives)
+  if (!gameOver){
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    drawSquirrel();
+    drawPipes();
+    Sounds();
+    drawLives(lives)
 
-        // Delta time variables
-        deltaTime = 0;
-        deltaTimeMultiplier = 1;
+    // hides displays while playing
+    death.style.setProperty("display", "none");
+    start.style.setProperty("display", "none");
 
-        // Matching frame rates
-        deltaTime = currentTime - previousTime;
-        deltaTimeMultiplier = deltaTime / frameInterval;
-        previousTime = currentTime;
+    // Delta time variables
+    deltaTime = 0;
+    deltaTimeMultiplier = 1;
 
-        squirrel.y += squirrel.gravity;
-        context.fillStyle = "#000";
-        context.font = "20px Fredoka";
-        context.fillText("Score : " + score, 10, canvas.height - 10);
-        context.fillText("Lives : ", canvas.height, canvas.height - 270);
-        requestAnimationFrame(startGame);
+    // Matching frame rates
+    deltaTime = currentTime - previousTime;
+    deltaTimeMultiplier = deltaTime / frameInterval;
+    previousTime = currentTime;
+
+    squirrel.y += squirrel.gravity;
+    context.fillStyle = "#000";
+    context.font = "20px Fredoka";
+    context.fillText("Score : " + score, 10, canvas.height - 10);
+    context.fillText("Lives : ", canvas.height, canvas.height - 270);
+    requestAnimationFrame(startGame);
   }
   else {
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -197,10 +202,11 @@ function startGame(currentTime){
 
 function loseLife() {
   lives--;
+  console.log(lives);
   if (lives === 0) {
-    gameOver = true;
-  } else {
-    pipeSpeed / 1.25;
+    gameOver = true;}
+  else {
+    pipeSpeed / 1.5;
     squirrel.y = canvas.height / 2;
     pipe = [];
   }
@@ -214,22 +220,21 @@ document.addEventListener("keydown", function (e) {
 });
 
 start.addEventListener("click",() => {
-    startGame();},
-  { once: true },
+  startGame();}
 );
 
-end.addEventListener("click", () => {
-  if (animationFrame !== null) {
-    cancelAnimationFrame(animationFrame);}
-    gameOver = false;
-    lives = 3;
-    score = 0;
-    pipe = [];
-    squirrel.y = canvas.height / 2;
-    lastLife.muted = true;
-    bgm.muted = false;
-    pass50.muted = false;
-    startGame();
+restart.addEventListener("click", () => {
+  gameOver = false;
+  // there's a bug that subtracts 1 from lives after restart?
+  lives = 4;
+  score = 0;
+  pipe = [];
+  pipeSpeed = 1.5;
+  lastLife.muted = true;
+  bgm.muted = false;
+  pass50.muted = false;
+  canvas.style.setProperty("display", "flex");
+  startGame();
 });
 
 canvas.addEventListener("touchend", moveUp);

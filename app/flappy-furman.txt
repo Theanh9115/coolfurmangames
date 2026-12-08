@@ -2,7 +2,12 @@
     <h1 id="game-title">Flappy Furman</h1>
     <div id = "game-3">
         <canvas id="flappy-furman"></canvas>
-            <section class="game-instructions" aria-labelledby="flappy-instructions-title">
+        <div id = "ff-death-screen">
+          <h1>You Died.</h1>
+          <h2 id="ff-score">Score: </h2>
+          <button id="ff-end">Reset Game</button>
+        </div>
+        <section class="game-instructions" aria-labelledby="flappy-instructions-title">
         <details>
             <summary id="flappy-instructions-title">How to play Flappy Furman</summary>
             <div class="game-instructions-content">
@@ -18,11 +23,11 @@
                 <p>You have up to 3 attempts. The game ends after the third crash or when you leave the screen.</p>
             </div>
         </details>
-    </section>
         <div id = "ff-buttons">
-            <button id="ff-start">Start Game</button>
-            <button id="ff-end">Reset Game</button>
+          <button id="ff-start">Start Game</button>
         </div>
+    </section>
+    </div>
     </div>
 
 </main>
