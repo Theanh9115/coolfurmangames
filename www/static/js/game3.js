@@ -153,7 +153,7 @@ function drawPipes() {
 }
 
 function deathScreen() {
-  canvas.style.setProperty("display", "none");
+  // canvas.style.setProperty("display", "none");
 
   // Display kill screen
   ffScore.innerHTML = `Score: ${score}`;
