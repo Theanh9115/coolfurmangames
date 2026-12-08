@@ -1,14 +1,8 @@
-/**
- * Wordle board and keyboard controls.
- * A complete row is submitted only on Enter. Submitted guesses are locked,
- * and their letters remain marked on the keyboard for subsequent guesses.
- */
 const board = document.querySelector(".wordle-board");
 const keyboard = document.querySelector(".wordle-keyboard");
 const message = document.querySelector(".wordle-message");
 const newGameButton = document.querySelector(".wordle-new-game");
 const scoreCounter = document.getElementById("wordle-score");
-const BASE_URL = "https://wordotron.com";
 let answerWord = "";
 let score = 0;
 try {
@@ -16,13 +10,12 @@ try {
   if (Number.isSafeInteger(savedScore) && savedScore > 0) {
     score = savedScore;
   }
-} catch {
-  // Keep the counter working when session storage is unavailable.
-}
+} catch {}
+
 scoreCounter.textContent = score;
 
 async function isValidWord(word) {
-  const response = await fetch(`${BASE_URL}/api/v1/check-word`, {
+  const response = await fetch(`"https://wordotron.com"/api/v1/check-word`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ word: word.toUpperCase() }),
@@ -80,7 +73,13 @@ async function startNewGame() {
     if (!response.ok) throw new Error("Random word request failed.");
 
     const words = await response.json();
-    if (!Array.isArray(words) || typeof words[0] !== "string" || !/^[a-z]{5}$/i.test(words[0])) {
+
+    // Checking for valid word
+    if (
+      !Array.isArray(words) ||
+      typeof words[0] !== "string" ||
+      !/^[a-z]{5}$/i.test(words[0])
+    ) {
       throw new Error("Expected a five-letter answer.");
     }
 
@@ -116,6 +115,7 @@ function getLetterStates(guess) {
   const remainingLetters = answerWord.split("");
   const states = Array(letterCount).fill("absent");
 
+  // Checking for correct word if the word is correct then remove the letter
   for (let index = 0; index < letterCount; index++) {
     if (guess[index] === answerWord[index]) {
       states[index] = "correct";
@@ -125,6 +125,7 @@ function getLetterStates(guess) {
 
   for (let index = 0; index < letterCount; index++) {
     if (states[index] === "correct") continue;
+    // Checking if the guess letter at an index has the same index with the answer
     const matchIndex = remainingLetters.indexOf(guess[index]);
     if (matchIndex !== -1) {
       states[index] = "present";
@@ -171,7 +172,13 @@ function colorGuess(guess) {
  */
 async function enterKey(key) {
   // Keep the guess unchanged while validation is pending.
-  if (isGameOver || currentRow >= rowCount || isCheckingWord || isLoadingWord || !answerWord) {
+  if (
+    isGameOver ||
+    currentRow >= rowCount ||
+    isCheckingWord ||
+    isLoadingWord ||
+    !answerWord
+  ) {
     return;
   }
 

@@ -224,8 +224,8 @@ article {
 #paladin-jump-kill-screen {
   position: absolute;
   top: 100px;
-  width: 300px;
-  height: 400px;
+  width: 325px;
+  height: 425px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -245,36 +245,6 @@ article {
 #paladin-jump-kill-screen h2 {
   color: #ffcbcb;
   font-size: 30px;
-}
-
-#pj-kill-high-score {
-  color: #710303;
-  font-size: 15px;
-  font-weight: bold;
-}
-
-#pj-submit-high-score {
-  font-family: var(--font);
-  font-size: large;
-  font-weight: 600;
-  padding: 10px;
-  border-radius: 30px;
-  border: 3px solid #1c8810;
-  height: auto;
-  background-color: #ffdada;
-  color: #1c8810;
-}
-
-#pj-submitted-high-score {
-  font-family: var(--font);
-  font-size: large;
-  font-weight: 600;
-  padding: 10px;
-  border-radius: 30px;
-  border: 3px solid #1c8810;
-  height: auto;
-  background-color: #dfffda;
-  color: #1c8810;
 }
 
 #paladin-jump-restart-button {
@@ -1620,11 +1590,45 @@ body.dark .menu-toggle span {
 }
 
 /* ========================================
-   RESET SCORES
+   SCORE ACTIONS
 ======================================== */
 
-#reset-scores {
+.scores-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 30px;
+}
+
+.score-submission {
+  margin-top: 30px;
+}
+
+.score-submission label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.score-submission input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 0;
+  border: 2px solid #c1a3de;
+  border-radius: 10px;
+  font: inherit;
+  color: #582c83;
+  background-color: #fff;
+}
+
+.scores-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.scores-action {
+  margin: 0;
   padding: 12px 22px;
   font-family: inherit;
   font-size: 15px;
@@ -1639,11 +1643,11 @@ body.dark .menu-toggle span {
     transform 0.2s;
 }
 
-#reset-scores:hover {
+.scores-action:hover {
   background-color: #452166;
 }
 
-#reset-scores:active {
+.scores-action:active {
   transform: scale(0.97);
 }
 
@@ -1719,15 +1723,15 @@ body.dark .ttt-stats b {
   color: #c9a9df;
 }
 
-/* Dark Reset Button */
+/* Dark Score Actions */
 
-body.dark #reset-scores {
+body.dark .scores-action {
   background-color: #a991c1;
   border-color: #a991c1;
   color: #232222;
 }
 
-body.dark #reset-scores:hover {
+body.dark .scores-action:hover {
   background-color: #9279ad;
 }
 
@@ -1812,8 +1816,8 @@ body.dark #reset-scores:hover {
     font-size: 14px;
   }
 
-  #reset-scores {
-    width: 100%;
+  .scores-actions {
+    grid-template-columns: 1fr;
   }
 }
 

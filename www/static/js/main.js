@@ -16,33 +16,6 @@ function saveBestScore(key, score) {
   }
 }
 
-const resetScoresButton = document.getElementById("reset-scores");
-if (resetScoresButton) {
-  const scoreElements = document.querySelectorAll("#jump-score, #flappy-score, #wordle-score");
-  const tttDifficulty = document.getElementById("ttt-difficulty");
-  const tttScore = document.getElementById("ttt-score");
-
-  function renderLocalScores() {
-    for (const element of scoreElements) {
-      element.textContent = scoreStorage?.getItem(element.id) ?? "0";
-    }
-    tttScore.textContent = scoreStorage?.getItem(tttDifficulty.value) ?? "0";
-  }
-
-  tttDifficulty.addEventListener("change", renderLocalScores);
-  resetScoresButton.addEventListener("click", () => {
-    for (const element of scoreElements) {
-      scoreStorage?.removeItem(element.id);
-    }
-    for (const option of tttDifficulty.options) {
-      scoreStorage?.removeItem(option.value);
-    }
-    renderLocalScores();
-  });
-  window.addEventListener("pageshow", renderLocalScores);
-  renderLocalScores();
-}
-
 /* Got elements from all relevant parts that should be effected by darkmode toggle */
 const themeToggle = document.getElementById("toggle-theme");
 const body = document.body;

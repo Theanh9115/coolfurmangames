@@ -1,6 +1,7 @@
-from flask import Flask, request, render_template   
+from flask import Flask, request, render_template, jsonify
 from pathlib import Path
 import sqlite3
+from datetime import date
 
 app = Flask(__name__)
 
@@ -11,18 +12,40 @@ SCORE_COLUMNS = {
     "game1": "game1_score",
     "game2": "game2_score",
     "game3": "game3_score",
+    "game4": "game4_score",
 }
 
 TIME_FILTERS = ("All time", "This year", "This month", "Today")
 
 
+def connect_scores():
+    """Open the scores database and add any missing game score columns.
+
+    Existing records are preserved, and new score columns default to zero.
+    The caller is responsible for closing the returned SQLite connection.
+    """
+    conn = sqlite3.connect(DB_PATH)
+    # Upgrade existing databases without replacing their saved scores.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(scores)")}
+    for column in SCORE_COLUMNS.values():
+        if column not in columns:
+            conn.execute(f"ALTER TABLE scores ADD COLUMN {column} INTEGER DEFAULT 0")
+    conn.commit()
+    return conn
+
+
 @app.route("/template")
 def home():
+    """Return the rendered base template page."""
     return render_template("template.html")
 
 
 @app.route("/leaderboard.html")
 def leaderboard():
+    """Render the leaderboard for the requested game and time filter.
+
+    Unsupported query parameter values default to game1 and All time.
+    """
     selected_game = request.args.get("game", "game1")
     if selected_game not in SCORE_COLUMNS:
         selected_game = "game1"
@@ -44,6 +67,15 @@ def leaderboard():
 
 
 def load_users(selected_game, selected_filter):
+    """Return score records ranked by the selected game's score, highest first.
+
+    Args:
+        selected_game: A validated game identifier from SCORE_COLUMNS.
+        selected_filter: A validated time filter from TIME_FILTERS.
+
+    Returns:
+        A list of record dictionaries with missing scores represented as zero.
+    """
     filters_query = {
         "Today": "date = date('now', 'localtime')",
         "This month": "strftime('%Y-%m', date) = strftime('%Y-%m', 'now', 'localtime')",
@@ -54,16 +86,17 @@ def load_users(selected_game, selected_filter):
     query = f"""
         SELECT
             username,
-            game1_score,
-            game2_score,
-            game3_score,
+            COALESCE(game1_score, 0) AS game1_score,
+            COALESCE(game2_score, 0) AS game2_score,
+            COALESCE(game3_score, 0) AS game3_score,
+            COALESCE(game4_score, 0) AS game4_score,
             date
         FROM scores
         WHERE {filters_query[selected_filter]}
         ORDER BY {SCORE_COLUMNS[selected_game]} DESC
     """
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = connect_scores()
     conn.row_factory = sqlite3.Row
 
     users = conn.execute(query).fetchall()
@@ -94,3 +127,32 @@ def get_game(game_name):
 
     return render_template("games.html", game_name=game_name, games=games, scripts=scripts)
     
+@app.route("/submit-scores", methods=["POST"])
+def submit_scores():
+    """Save a named submission containing all four game scores and today's date.
+
+    Reads username and game score fields from the request's JSON object.
+    Missing scores default to zero; duplicate names create separate records.
+
+    Returns:
+        A JSON success message, or a JSON error with HTTP 400 for a blank name.
+    """
+    req = request.get_json()
+    username = req.get("username", "").strip()
+    if not username:
+        return jsonify(error="Please enter a name."), 400
+
+    scores = [req.get(column, 0) for column in SCORE_COLUMNS.values()]
+    conn = connect_scores()
+    try:
+        with conn:
+            conn.execute(
+                """INSERT INTO scores
+                   (username, game1_score, game2_score, game3_score, game4_score, date)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (username, *scores, date.today().isoformat()),
+            )
+    finally:
+        conn.close()
+
+    return jsonify(message="All scores submitted to the leaderboard.")

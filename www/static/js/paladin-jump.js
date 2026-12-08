@@ -9,9 +9,6 @@ const leftButton = document.getElementById("pj-move-left");
 const rightButton = document.getElementById("pj-move-right");
 const runButton = document.querySelector(".game-run-button");
 const gameCard = document.querySelector(".start-game-card");
-const highScoreText = document.getElementById("pj-kill-high-score");
-const submitHighScore = document.getElementById("pj-submit-high-score");
-const submittedHighScore = document.getElementById("pj-submitted-high-score");
 
 // Initialize sprite sheet
 const spriteSheet = new Image();
@@ -47,9 +44,6 @@ let initializeMovement = false;
 const platWidth = 60;
 const platHeight = 6;
 let platforms, initializePlatforms;
-
-// Initialize previous scores
-let finalScoreList;
 
 // Event listener initialization
 let keysPressed = {};
@@ -97,18 +91,10 @@ function initializeGame() {
     gameWindow.style.setProperty("opacity", 1);
     gameCard.style.setProperty("display", "none");
     killScreen.style.setProperty("display", "none");
-    highScoreText.style.setProperty("display", "none");
-    submitHighScore.style.setProperty("display", "none");
-    submittedHighScore.style.setProperty("display", "none");
 
     // Delta time variables
     deltaTime = 0;
     deltaTimeMultiplier = 1;
-
-    // Tracking previous scores
-    finalScoreList = JSON.parse(localStorage.getItem("pj-scores"))
-    if (finalScoreList == null) finalScoreList = [];
-    console.log(finalScoreList);
 
     // Game is running
     gameRunning = true;
@@ -321,18 +307,8 @@ function killPlayer() {
     // Stop game
     gameRunning = false;
 
-    // Add score to localStorage
-    currScore = Math.trunc(score);
-    finalScoreList.push(currScore);
-    localStorage.setItem("pj-scores", JSON.stringify(finalScoreList));
-
-    console.log(finalScoreList);
-
-    // Display high score submission if high score achieved
-    if (currScore == Math.max(...finalScoreList)) {
-        highScoreText.style.setProperty("display", "inline");
-        submitHighScore.style.setProperty("display", "inline");
-    }
+    const currScore = Math.trunc(score);
+    saveBestScore("jump-score", currScore);
 
     // Display kill screen
     killScreenScore.textContent = `Score: ${currScore}`;
@@ -378,13 +354,4 @@ runButton.addEventListener("click", () => {
 
 restartButton.addEventListener("click", () => {
     startGame();
-});
-
-submitHighScore.addEventListener("click", () => {
-
-    submitHighScore.style.setProperty("display", "none");
-    submittedHighScore.style.setProperty("display", "inline");
-
-    // TEMPORARY!!!
-    highScoreText.textContent = "(Doesn't do anything yet)";
 });
