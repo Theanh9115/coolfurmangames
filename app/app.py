@@ -105,12 +105,7 @@ def load_users(selected_game, selected_filter):
         
 @app.route("/<game_name>")
 def get_game(game_name):
-    """Render the shared game page with game content and script mappings.
-
-    Args:
-        game_name: The game identifier supplied in the URL path.
-    """
-    games = ["paladin-jump.txt", "tic-tac-toe.txt", "flappy-furman.txt"]
+    games = ["paladin-jump.txt", "tic-tac-toe.txt", "flappy-furman.txt", "paladle.txt"]
     content = []
     for g in games:
         with open(g, "r") as f:
@@ -119,13 +114,15 @@ def get_game(game_name):
     games = {
         "paladin-jump": content[0],
         "tic-tac-toe": content[1],
-        "flappy-furman": content[2]
+        "flappy-furman": content[2],
+        "paladle": content[3]
     }
     
     scripts = {
         "paladin-jump": "/static/js/paladin-jump.js",
         "tic-tac-toe": "/static/js/game2.js",
-        "flappy-furman": "/static/js/game3.js"
+        "flappy-furman": "/static/js/game3.js",
+        "paladle": "/static/js/game4.js"
     }
 
     return render_template("games.html", game_name=game_name, games=games, scripts=scripts)
