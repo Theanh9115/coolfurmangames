@@ -302,13 +302,14 @@ article {
 
 #ff-death-screen{
   position: absolute;
-  width: 450px;
-  height: 300px;
+  width: 350px;
+  height: 250px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   border: 2px solid #2a5eb9;
+  border-radius: 30px;
   text-align: center;
   background-color: #7aa9ea;
 }
