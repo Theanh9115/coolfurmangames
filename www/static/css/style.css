@@ -301,7 +301,7 @@ article {
 }
 
 #ff-death-screen{
-  justify-self: center;
+  position: absolute;
   width: 450px;
   height: 300px;
   display: flex;
@@ -645,6 +645,13 @@ button {
   padding: 20px;
   border-radius: 40px;
   background-color: #fcaaff44;
+}
+
+#game-3 {
+  position: relative;
+  display: flex; 
+  flex-direction: column;
+  align-items: center;
 }
 
 .start-game-card {
