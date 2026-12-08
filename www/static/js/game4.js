@@ -15,7 +15,7 @@ try {
 scoreCounter.textContent = score;
 
 async function isValidWord(word) {
-  const response = await fetch(`"https://wordotron.com"/api/v1/check-word`, {
+  const response = await fetch(`https://wordotron.com/api/v1/check-word`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ word: word.toUpperCase() }),
