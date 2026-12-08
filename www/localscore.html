@@ -61,7 +61,7 @@
             <p>Personal Best</p>
           </div>
           <div class="score-value">
-            <span id="pj-score">0</span>
+            <span id="jump-score">0</span>
             <small>points</small>
           </div>
         </div>
@@ -114,13 +114,22 @@
         </div>
       </div>
 
-      <button id="reset-scores" type="button">Reset Scores</button>
+      <form id="score-submission" class="score-submission">
+        <label for="score-username">Name on the leaderboard</label>
+        <input id="score-username" name="username" type="text" autocomplete="nickname" required />
+        <p class="scores-note">Submit all scores shown above. Tic Tac Toe uses the selected difficulty.</p>
+        <div class="scores-actions">
+          <button id="submit-scores" class="scores-action" type="submit">Submit Scores</button>
+          <button id="reset-scores" class="scores-action" type="button">Reset Scores</button>
+        </div>
+        <p id="score-submit-status" class="scores-note" role="status"></p>
+      </form>
 
       <p class="scores-note">Scores are saved for this tab's session.</p>
     </main>
 
     <script src="./static/js/main.js"></script>
+    <script src="./static/js/local-scores.js"></script>
     <script src="./static/js/hamburger.js"></script>
-    <script src="./static/js/localStorage.js"></script>
   </body>
 </html>

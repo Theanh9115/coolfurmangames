@@ -29,9 +29,10 @@
     <form id="game-tabs" method="get">
       <input type="hidden" name="filter" value="{{ selected_filter }}" />
       {% for game_id, game_name in [
-        ("game1", "Game 1"),
-        ("game2", "Game 2"),
-        ("game3", "Game 3")
+        ("game1", "Paladin Jump"),
+        ("game2", "Tic Tac Toe"),
+        ("game3", "Flappy Furman"),
+        ("game4", "Paladle")
       ] %}
       <button
         class="game-tab {% if game_id == selected_game %}active{% endif %}"

@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS scores (
     game1_score INTEGER,
     game2_score INTEGER,
     game3_score INTEGER,
+    game4_score INTEGER DEFAULT 0,
     date TEXT NOT NULL
 );
 

@@ -9,10 +9,6 @@ const leftButton = document.getElementById("pj-move-left");
 const rightButton = document.getElementById("pj-move-right");
 const runButton = document.querySelector(".game-run-button");
 const gameCard = document.querySelector(".start-game-card");
-const highScoreText = document.getElementById("pj-kill-high-score");
-const submitHighScore = document.getElementById("pj-submit-high-score");
-const usernameSubmit = document.getElementById("pj-username-submit");
-const submittedHighScore = document.getElementById("pj-submitted-high-score");
 
 // Initialize sprite sheet
 const spriteSheet = new Image();
@@ -25,7 +21,6 @@ gameWindow.width = gameWindow.clientWidth;
 gameWindow.height = gameWindow.clientHeight;
 const ctx = gameWindow.getContext("2d");
 let gameRunning = false;
-let submitButtonCount;
 
 // Delta time variables
 const fps = 59;
@@ -49,9 +44,6 @@ let initializeMovement = false;
 const platWidth = 60;
 const platHeight = 6;
 let platforms, initializePlatforms;
-
-// Initialize previous scores
-let finalScoreList;
 
 // Event listener initialization
 let keysPressed = {};
@@ -99,22 +91,13 @@ function initializeGame() {
     gameWindow.style.setProperty("opacity", 1);
     gameCard.style.setProperty("display", "none");
     killScreen.style.setProperty("display", "none");
-    highScoreText.style.setProperty("display", "none");
-    submitHighScore.style.setProperty("display", "none");
-    usernameSubmit.style.setProperty("display", "none");
-    submittedHighScore.style.setProperty("display", "none");
 
     // Delta time variables
     deltaTime = 0;
     deltaTimeMultiplier = 1;
 
-    // Tracking previous scores
-    finalScoreList = JSON.parse(localStorage.getItem("pj-scores"))
-    if (finalScoreList == null) finalScoreList = [];
-
     // Game is running
     gameRunning = true;
-    submitButtonCount = 0;
 }
 
 function handleMovementInput() {
@@ -324,17 +307,8 @@ function killPlayer() {
     // Stop game
     gameRunning = false;
 
-    // Add score to localStorage
-    currScore = Math.trunc(score);
-    finalScoreList.push(currScore);
-    localStorage.setItem("pj-scores", JSON.stringify(finalScoreList));
-
-
-    // Display high score submission if high score achieved
-    if (currScore == Math.max(...finalScoreList)) {
-        highScoreText.style.setProperty("display", "inline");
-        submitHighScore.style.setProperty("display", "inline");
-    }
+    const currScore = Math.trunc(score);
+    saveBestScore("jump-score", currScore);
 
     // Display kill screen
     killScreenScore.textContent = `Score: ${currScore}`;
@@ -381,41 +355,3 @@ runButton.addEventListener("click", () => {
 restartButton.addEventListener("click", () => {
     startGame();
 });
-
-submitHighScore.addEventListener("click", () => {
-    submitButtonCount++;
-    highScoreText.textContent = "Please enter a username:";
-    usernameSubmit.style.setProperty("display", "inline");
-
-    // On second press after username entry, submit the score to leaderboard
-    if (submitButtonCount > 1) {
-        if (usernameSubmit.value == "") highScoreText.textContent = "Please enter SOMETHING:";
-        else {
-            highScoreText.textContent = "High score!";
-            usernameSubmit.style.setProperty("display", "none");
-            submitHighScore.style.setProperty("display", "none");
-            submittedHighScore.style.setProperty("display", "inline");
-            submitScore();
-        }
-    }
-});
-
-
-async function submitScore() {
-    const postHeaders = new Headers();
-    postHeaders.append("Content-Type", "application/json");
-
-    const prom = await fetch("/pj-submit-score", {
-        method: "POST",
-        body: JSON.stringify({
-            "username": usernameSubmit.value,
-            "score": Math.trunc(score)
-        }),
-        headers: postHeaders
-    });
-    const response = await prom.json();
-    if (response === "0") {
-        console.log("SCORE SUCCESS!") 
-    }
-
-}
