@@ -41,7 +41,7 @@ pipeN.src = "/static/img/pipeNorth.png";
 pipeS.src = "/static/img/pipeSouth.png";
 
 // hides displays while playing
-  death.style.setProperty("display", "none");
+death.style.setProperty("display", "none");
 
 let squirrel = {
   x: 50,
@@ -87,15 +87,15 @@ function makePipe() {
 
 function Sounds() {
   if (score % 50 == 0 && score != 0) {
-    pass50.play();
-  }
-
-  if (lives == 1) {
+    pass50.play();}
+  if (lives > 1) {
+    bgm.play();
+  } 
+  else {
     pass50.muted = true;
     bgm.muted = true;
+    lastLife.muted = false;
     lastLife.play();
-  } else {
-    bgm.play();
   }
 }
 
@@ -153,7 +153,7 @@ function drawPipes() {
 }
 
 function deathScreen() {
-  canvas.style.setProperty("display", "none");
+  canvas.style.setProperty("opacity", 0.3);
 
   // Display kill screen
   ffScore.innerHTML = `Score: ${score}`;
@@ -165,13 +165,38 @@ function moveUp(){
   squirrel.y -= 40 * deltaTimeMultiplier;
 }
 
+function loseLife() {
+  lives--;
+  if (lives == 0) {
+    gameOver = true;}
+  else {
+    pipeSpeed / 1.5;
+    squirrel.y = canvas.height / 2;
+    pipe = [];
+  }
+}
+
+function reset(){
+  gameOver = false;
+  // there's a bug that subtracts 1 from lives after reset?
+  lives = 4;
+  score = 0;
+  pipe = [];
+  pipeSpeed = 1.5;
+  bgm.muted = false;
+  pass50.muted = false;
+  lastLife.muted = true;
+  canvas.style.setProperty("display", "flex");
+  startGame();
+}
+
 function startGame(currentTime){
   if (!gameOver){
     context.clearRect(0, 0, canvas.width, canvas.height);
     drawSquirrel();
     drawPipes();
     Sounds();
-    drawLives(lives)
+    drawLives(lives);
 
     // hides displays while playing
     death.style.setProperty("display", "none");
@@ -200,17 +225,6 @@ function startGame(currentTime){
   }
 }
 
-function loseLife() {
-  lives--;
-  console.log(lives);
-  if (lives === 0) {
-    gameOver = true;}
-  else {
-    pipeSpeed / 1.5;
-    squirrel.y = canvas.height / 2;
-    pipe = [];
-  }
-}
 
 // event listeners
 document.addEventListener("keydown", function (e) {
@@ -220,21 +234,11 @@ document.addEventListener("keydown", function (e) {
 });
 
 start.addEventListener("click",() => {
-  startGame();}
+  requestAnimationFrame(startGame);}
 );
 
 restart.addEventListener("click", () => {
-  gameOver = false;
-  // there's a bug that subtracts 1 from lives after restart?
-  lives = 4;
-  score = 0;
-  pipe = [];
-  pipeSpeed = 1.5;
-  lastLife.muted = true;
-  bgm.muted = false;
-  pass50.muted = false;
-  canvas.style.setProperty("display", "flex");
-  startGame();
+  reset();
 });
 
 canvas.addEventListener("touchend", moveUp);
