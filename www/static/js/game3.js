@@ -11,7 +11,7 @@ const pipeW = 150;
 const pipeH = 300;
 
 // Delta time variables
-const fps = 59;
+const fps = 45;
 const frameInterval = 1000 / fps;
 let previousTime = performance.now();
 let deltaTime, deltaTimeMultiplier;
@@ -19,8 +19,8 @@ let deltaTime, deltaTimeMultiplier;
 let pipeSpeed = 1.5;
 let clicked = false;
 let gameOver = false;
-let score = 0;
-let lives = 3;
+let score;
+let lives;
 let pipe = [];
 const pipeGap = 100;
 const pipeN = new Image();
@@ -63,13 +63,13 @@ function drawSquirrel() {
 }
 
 //creates three seperate hearts
-function drawLives(lives){
+function drawLives(){
   if (lives == 3){
       context.drawImage(heart, hearts.x - 20, hearts.y, 20, 20);
       context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
   }
-  if (lives == 2){
-      context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
+  else if (lives == 2){
+    context.drawImage(heart, hearts.x - 40, hearts.y, 20, 20);
   }
   context.drawImage(heart, hearts.x - 60, hearts.y, 20, 20);
 
@@ -99,7 +99,7 @@ function Sounds() {
   }
 }
 
-// most of this was made by Claude with my own changes to make collision kinda work
+// most of this was made by Claude with my own changes to make collision work
 function drawPipes() {
   const top = squirrel.y - squirrel.radius * 0.8;
   const bottom = squirrel.y + squirrel.radius * 0.8;
@@ -174,20 +174,21 @@ function loseLife() {
     squirrel.y = canvas.height / 2;
     pipe = [];
   }
+  
 }
 
 function reset(){
   gameOver = false;
   // there's a bug that subtracts 1 from lives after reset?
-  lives = 4;
+  lives = 3;
   score = 0;
   pipe = [];
   pipeSpeed = 1.5;
   bgm.muted = false;
   pass50.muted = false;
   lastLife.muted = true;
-  canvas.style.setProperty("display", "flex");
-  startGame();
+  canvas.style.setProperty("opacity", 1);
+  requestAnimationFrame(startGame);
 }
 
 function startGame(currentTime){
@@ -196,7 +197,7 @@ function startGame(currentTime){
     drawSquirrel();
     drawPipes();
     Sounds();
-    drawLives(lives);
+    drawLives();
 
     // hides displays while playing
     death.style.setProperty("display", "none");
@@ -205,6 +206,7 @@ function startGame(currentTime){
     // Delta time variables
     deltaTime = 0;
     deltaTimeMultiplier = 1;
+    currentTime = performance.now();
 
     // Matching frame rates
     deltaTime = currentTime - previousTime;
@@ -215,7 +217,12 @@ function startGame(currentTime){
     context.fillStyle = "#000";
     context.font = "20px Fredoka";
     context.fillText("Score : " + score, 10, canvas.height - 10);
-    context.fillText("Lives : ", canvas.height, canvas.height - 270);
+    if (canvas.width <= 400){
+      context.fillText("Lives : ", canvas.height / 2, canvas.height / 10);
+    }
+    else{
+      context.fillText("Lives : ", canvas.height, canvas.height - 270);
+    }
     requestAnimationFrame(startGame);
   }
   else {
@@ -234,7 +241,8 @@ document.addEventListener("keydown", function (e) {
 });
 
 start.addEventListener("click",() => {
-  requestAnimationFrame(startGame);}
+  reset();
+}
 );
 
 restart.addEventListener("click", () => {
@@ -242,3 +250,16 @@ restart.addEventListener("click", () => {
 });
 
 canvas.addEventListener("touchend", moveUp);
+
+// Prevent default actions for specified events
+document.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+}, { passive: false });
+
+document.addEventListener('keydown', function(e) {
+    // Disabling key events such as arrow keys, spacebar, PgUp, PgDn, etc.
+    let keys = [32, 37, 38, 39, 40]; // Space and arrow keys
+    if (keys.includes(e)) {
+        e.preventDefault();
+    }
+});

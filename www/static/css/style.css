@@ -292,12 +292,18 @@ article {
 
 /* Flappy Furman */
 
+#game-3 {
+  position: relative;
+  display: flex; 
+  flex-direction: column;
+  align-items: center;
+}
+
 #flappy-furman {
   width: 450px;
   height: 300px;
   background-image: url("/static/img/flappybg.png");
   background-size: cover;
-  touch-action: manipulation;
 }
 
 #ff-death-screen{
@@ -312,6 +318,7 @@ article {
   border-radius: 30px;
   text-align: center;
   background-color: #7aa9ea;
+  margin: 25px;
 }
 
 #ff-death-screen h1{
@@ -365,6 +372,19 @@ article {
     font-weight: 300;
     padding: 20px;
     border-radius: 20px;
+  }
+  #ff-death-screen{
+    width: 250px;
+    height: 200px;
+    margin: 45px;
+  }
+
+  #ff-death-screen h1{
+    font-size: 30px;
+  }
+
+  #ff-death-screen h2{
+    font-size: 30px;
   }
 }
 /* Tic-Tac-Toe */
@@ -646,13 +666,6 @@ button {
   padding: 20px;
   border-radius: 40px;
   background-color: #fcaaff44;
-}
-
-#game-3 {
-  position: relative;
-  display: flex; 
-  flex-direction: column;
-  align-items: center;
 }
 
 .start-game-card {
