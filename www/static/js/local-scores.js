@@ -1,7 +1,6 @@
 const scoreElements = document.querySelectorAll(
   "#jump-score, #flappy-score, #wordle-score",
 );
-const tttDifficulty = document.getElementById("ttt-difficulty");
 const tttScore = document.getElementById("ttt-score");
 const submissionForm = document.getElementById("score-submission");
 const submitButton = document.getElementById("submit-scores");
@@ -17,28 +16,27 @@ function readScore(key) {
   return Number(scoreStorage?.getItem(key) ?? 0);
 }
 
-/** Update the displayed scores by selecting Tic Tac Toe difficulty. */
+/** Update the displayed scores. */
 function renderLocalScores() {
   for (const element of scoreElements) {
     element.textContent = readScore(element.id);
   }
-  tttScore.textContent = readScore(`ttt-${tttDifficulty.value}-score`);
+  tttScore.textContent = readScore("ttt-score");
 }
 
-/** Remove all game scores, including both Tic Tac Toe difficulties, and refresh the display. */
+/** Remove all game scores, including legacy Tic Tac Toe difficulty scores, and refresh the display. */
 function resetLocalScores() {
   for (const element of scoreElements) {
     scoreStorage?.removeItem(element.id);
   }
-  for (const option of tttDifficulty.options) {
-    scoreStorage?.removeItem(`ttt-${option.value}-score`);
+  for (const key of ["ttt-score", "ttt-easy-score", "ttt-hard-score"]) {
+    scoreStorage?.removeItem(key);
   }
   renderLocalScores();
 }
 
 /**
  * Submit all four game scores under the entered name.
- * Use the selected Tic Tac Toe difficulty.
  * @param {SubmitEvent} event - The score form's submission event.
  * @returns {Promise<void>} Resolves after validation or the submission attempt.
  */
@@ -61,7 +59,7 @@ async function submitLocalScores(event) {
       body: JSON.stringify({
         username,
         game1_score: readScore("jump-score"),
-        game2_score: readScore(`ttt-${tttDifficulty.value}-score`),
+        game2_score: readScore("ttt-score"),
         game3_score: readScore("flappy-score"),
         game4_score: readScore("wordle-score"),
       }),
@@ -76,7 +74,6 @@ async function submitLocalScores(event) {
   }
 }
 
-tttDifficulty.addEventListener("change", renderLocalScores);
 document
   .getElementById("reset-scores")
   .addEventListener("click", resetLocalScores);
