@@ -1,7 +1,7 @@
 <main class="wordle-page">
     <h1>Paladle</h1>
     <section class="game-instructions" aria-label="Paladle instructions">
-    <details open>
+    <details>
         <summary>How to Play Paladle</summary>
         <div class="game-instructions-content">
         <p>Guess the hidden five-letter word in six tries.</p>

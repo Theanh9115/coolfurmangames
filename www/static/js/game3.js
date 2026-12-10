@@ -178,7 +178,6 @@ function loseLife() {
 }
 
 function reset(){
-  gameOver = false;
   // there's a bug that subtracts 1 from lives after reset?
   lives = 3;
   score = 0;
@@ -188,6 +187,7 @@ function reset(){
   pass50.muted = false;
   lastLife.muted = true;
   canvas.style.setProperty("opacity", 1);
+  gameOver = false;
   requestAnimationFrame(startGame);
 }
 
