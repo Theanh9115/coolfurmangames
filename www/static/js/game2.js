@@ -205,15 +205,14 @@ function makeMove(index) {
     if (playAgainstComputer) {
       if (currentPlayer === player1) {
         computerWins[computerDifficulty]++;
-        saveBestScore(
-          `ttt-${computerDifficulty}-score`,
-          computerWins[computerDifficulty],
-        );
+        incrementScore("ttt-score");
       }
     } else if (currentPlayer === player1) {
       p1Score++;
+      incrementScore("ttt-score");
     } else {
       p2Score++;
+      incrementScore("ttt-score");
     }
 
     updateUI();

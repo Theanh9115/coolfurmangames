@@ -16,6 +16,21 @@ function saveBestScore(key, score) {
   }
 }
 
+function incrementScore(key) {
+  try {
+    if (scoreStorage) {
+      const currentScore = Number(scoreStorage.getItem(key));
+      const nextScore =
+        Number.isSafeInteger(currentScore) && currentScore >= 0
+          ? currentScore + 1
+          : 1;
+      scoreStorage.setItem(key, nextScore);
+    }
+  } catch {
+    // Keep the game running if the browser rejects a score write.
+  }
+}
+
 /* Got elements from all relevant parts that should be effected by darkmode toggle */
 const themeToggle = document.getElementById("toggle-theme");
 const body = document.body;
