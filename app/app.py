@@ -2,6 +2,7 @@ from flask import Flask, request, render_template, jsonify
 from pathlib import Path
 import sqlite3
 from datetime import date
+from contextlib import closing
 
 app = Flask(__name__)
 
@@ -16,6 +17,59 @@ SCORE_COLUMNS = {
 }
 
 TIME_FILTERS = ("All time", "This year", "This month", "Today")
+
+
+def initialize_word_database():
+    """Import bundled Wordle guesses and mark common words as possible answers.
+
+    Repeated imports update the word table without changing leaderboard scores.
+    """
+    data_path = PROJECT_PATH / "data"
+    all_words = set((data_path / "official_wordle_all.txt").read_text().upper().split())
+    common_words = set((data_path / "official_wordle_common.txt").read_text().upper().split())
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        with conn:
+            conn.execute("""CREATE TABLE IF NOT EXISTS wordle_words (
+                word TEXT PRIMARY KEY,
+                is_answer INTEGER NOT NULL DEFAULT 0
+            )""")
+            conn.executemany(
+                """INSERT INTO wordle_words (word, is_answer) VALUES (?, ?)
+                   ON CONFLICT(word) DO UPDATE SET is_answer = excluded.is_answer""",
+                [(word, int(word in common_words)) for word in sorted(all_words)],
+            )
+
+
+@app.route("/api/paladle/word")
+def random_paladle_word():
+    """Return a randomly selected common Wordle answer without browser caching."""
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        row = conn.execute(
+            "SELECT word FROM wordle_words WHERE is_answer = 1 ORDER BY RANDOM() LIMIT 1"
+        ).fetchone()
+    if row is None:
+        return jsonify(error="No answer words are available."), 503
+    # Return the word
+    response = jsonify(word=row[0])
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/api/paladle/check-word", methods=["POST"])
+def check_paladle_word():
+    """Check a five-letter guess against the full Wordle list, ignoring case."""
+    data = request.get_json(silent=True)
+    word = data.get("word") if isinstance(data, dict) else None
+    if not isinstance(word, str):
+        return jsonify(valid=False), 400
+    word = word.strip().upper()
+    # Check valid world
+    if len(word) != 5 or not word.isascii() or not word.isalpha():
+        return jsonify(valid=False), 400
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        row = conn.execute("SELECT 1 FROM wordle_words WHERE word = ?", (word,)).fetchone()
+    # Return true is row is not none
+    return jsonify(valid=row is not None)
 
 
 def connect_scores():
@@ -156,3 +210,6 @@ def submit_scores():
         conn.close()
 
     return jsonify(message="All scores submitted to the leaderboard.")
+
+
+initialize_word_database()

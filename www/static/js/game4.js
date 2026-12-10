@@ -14,11 +14,13 @@ try {
 
 scoreCounter.textContent = score;
 
+/** Validate a guess against the full Wordle list stored by our API. */
 async function isValidWord(word) {
-  const response = await fetch(`https://wordotron.com/api/v1/check-word`, {
+  const response = await fetch("/api/paladle/check-word", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ word: word.toUpperCase() }),
+    signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) {
     throw new Error("Word validation request failed.");
@@ -67,23 +69,22 @@ async function startNewGame() {
   message.textContent = "Loading a new word…";
   try {
     const response = await fetch(
-      "https://random-word-api.herokuapp.com/word?length=5&diff=1",
+      "/api/paladle/word",
       { cache: "no-store", signal: AbortSignal.timeout(15000) },
     );
     if (!response.ok) throw new Error("Random word request failed.");
 
-    const words = await response.json();
+    const data = await response.json();
 
     // Checking for valid word
     if (
-      !Array.isArray(words) ||
-      typeof words[0] !== "string" ||
-      !/^[a-z]{5}$/i.test(words[0])
+      typeof data.word !== "string" ||
+      !/^[a-z]{5}$/i.test(data.word)
     ) {
       throw new Error("Expected a five-letter answer.");
     }
 
-    answerWord = words[0].toUpperCase();
+    answerWord = data.word.toUpperCase();
     message.textContent = "";
   } catch (error) {
     message.textContent = "Could not load a word. Click New Game to try again.";
@@ -168,7 +169,7 @@ function colorGuess(guess) {
 
 /**
  * Apply input from either keyboard to the current guess.
- * @param {string} key A letter, "Enter", or "Backspace".
+ * @param {string} key A letter, "Enter", "Backspace", or "Clear".
  */
 async function enterKey(key) {
   // Keep the guess unchanged while validation is pending.
@@ -179,6 +180,16 @@ async function enterKey(key) {
     isLoadingWord ||
     !answerWord
   ) {
+    return;
+  }
+
+  if (key === "Clear") {
+    // Only erase the active guess; submitted rows and keyboard hints stay intact.
+    for (const tile of rows[currentRow]) {
+      tile.textContent = "";
+    }
+    currentColumn = 0;
+    message.textContent = "";
     return;
   }
 
@@ -251,7 +262,7 @@ async function enterKey(key) {
 // Create the three rows of on-screen keys.
 const keyboardRows = [
   "Q W E R T Y U I O P",
-  "A S D F G H J K L",
+  "Clear A S D F G H J K L",
   "Enter Z X C V B N M Backspace",
 ];
 
@@ -273,7 +284,10 @@ for (const letters of keyboardRows) {
     if (key === "Backspace") {
       button.textContent = "⌫";
     }
-    if (key === "Enter" || key === "Backspace") {
+    if (key === "Clear") {
+      button.setAttribute("aria-label", "Clear current row");
+    }
+    if (key === "Enter" || key === "Backspace" || key === "Clear") {
       button.classList.add("wordle-key-wide");
     }
 

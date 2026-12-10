@@ -11,7 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap"
       rel="stylesheet"
     />
-    <title>Game 1</title>
+    <title>Paladin Jump | Cool Furman Games</title>
+    <meta name="description" content="Play Paladin Jump and climb higher platforms to achieve your personal best score." />
   </head>
 
   <body>
@@ -50,7 +51,7 @@
       </nav>
     </header>
 
-    <main>
+    <main class="paladin-page">
       <!-- Paladin Jump -->
       <div class="game-page-card">
         <canvas id="paladin-jump-canvas"></canvas>
@@ -69,8 +70,8 @@
         </div>
         
         <div id="paladin-jump-move-buttons">
-          <button id="pj-move-left">←</h1>
-          <button id="pj-move-right">→</h1>
+          <button id="pj-move-left" type="button" aria-label="Move left"><span class="pj-move-arrow" aria-hidden="true">←</span><span>Left</span></button>
+          <button id="pj-move-right" type="button" aria-label="Move right"><span class="pj-move-arrow" aria-hidden="true">→</span><span>Right</span></button>
         </div>
       </div>
 

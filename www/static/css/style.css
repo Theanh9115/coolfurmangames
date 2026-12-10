@@ -209,23 +209,49 @@ article {
 
 /* Paladin Jump */
 
+#paladin-jump-canvas,
+#paladin-jump-start {
+  width: min(100%, 500px);
+  height: auto;
+  aspect-ratio: 5 / 6;
+}
+
 #paladin-jump-canvas {
-  width: 500px;
-  height: 600px;
   border-radius: 40px;
   border: 5px solid #2e2034;
 }
 
 #paladin-jump-start {
-  width: 500px;
-  height: 600px;
+  padding: 20px;
+  gap: 12px;
+}
+
+#paladin-jump-start .start-game-card-info {
+  padding: 16px;
+}
+
+#paladin-jump-start h1 {
+  padding: 8px 0;
+  font-size: clamp(24px, 5vw, 32px);
+}
+
+#paladin-jump-start h3 {
+  padding: 10px 0;
+  font-size: clamp(14px, 2.5vw, 18px);
+}
+
+#paladin-jump-start .game-run-button {
+  height: auto;
+  min-height: 48px;
+  padding: 12px 20px;
 }
 
 #paladin-jump-kill-screen {
   position: absolute;
   top: 100px;
-  width: 325px;
-  height: 425px;
+  width: min(325px, calc(100% - 40px));
+  height: auto;
+  gap: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -265,28 +291,86 @@ article {
 
 /* Adjustments for mobile */
 @media only screen and (max-width: 600px) {
-  #paladin-jump-start {
-    width: 90%;
-    height: 700px;
+  .paladin-page {
+    padding: 12px 8px;
   }
 
-  #paladin-jump-canvas {
-    width: 90%;
-    height: 700px;
+  .paladin-page .game-page-card {
+    padding: 0;
+  }
+
+  #paladin-jump-kill-screen {
+    top: 60px;
+    width: min(260px, calc(100% - 32px));
+    padding: 16px;
+    gap: 12px;
+    border-width: 3px;
+    border-radius: 20px;
+  }
+
+  #paladin-jump-kill-screen h1 {
+    font-size: 30px;
+  }
+
+  #paladin-jump-kill-screen h2 {
+    font-size: 22px;
+  }
+
+  #paladin-jump-restart-button {
+    min-height: 44px;
+    padding: 10px 20px;
+    border-width: 3px;
+    border-radius: 16px;
+    font-size: 16px;
   }
 
   #paladin-jump-move-buttons {
     display: flex;
     justify-content: space-between;
-    width: 90%;
+    width: min(100%, 500px);
+    gap: 24px;
+    margin-top: 16px;
   }
 
   #pj-move-left,
   #pj-move-right {
-    border: 2px black solid;
-    border-radius: 50%;
-    width: 100px;
-    height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    max-width: 160px;
+    min-height: 88px;
+    margin: 0 0 6px;
+    padding: 8px 16px;
+    border: 3px solid #35194f;
+    border-radius: 20px;
+    background: #582c83;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 5px 0 #35194f;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .pj-move-arrow {
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  #pj-move-left:active,
+  #pj-move-right:active {
+    background: #452166;
+    box-shadow: none;
+    transform: translateY(5px);
+  }
+
+  #pj-move-left:focus-visible,
+  #pj-move-right:focus-visible {
+    outline: 3px solid #35194f;
+    outline-offset: 4px;
   }
 }
 
