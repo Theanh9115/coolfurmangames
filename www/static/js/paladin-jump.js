@@ -4,7 +4,6 @@ const killScreen = document.getElementById("paladin-jump-kill-screen");
 const killScreenScore = document.getElementById("paladin-jump-kill-score");
 const restartButton = document.getElementById("paladin-jump-restart-button");
 const gameButtons = document.getElementById("paladin-jump-move-buttons");
-const buttonDisplay = window.getComputedStyle(gameButtons);
 const leftButton = document.getElementById("pj-move-left");
 const rightButton = document.getElementById("pj-move-right");
 const runButton = document.querySelector(".game-run-button");
@@ -17,8 +16,9 @@ spriteSheet.src = "./static/img/pj-sprites.png";
 backgroundImg.src = "./static/img/pj-background.png";
 
 // Game window variables and parameters
-gameWindow.width = gameWindow.clientWidth;
-gameWindow.height = gameWindow.clientHeight;
+// Keep game coordinates consistent; CSS scales the whole scene to fit the screen.
+gameWindow.width = 500;
+gameWindow.height = 600;
 const ctx = gameWindow.getContext("2d");
 let gameRunning = false;
 
@@ -52,8 +52,12 @@ document.addEventListener("keyup", keyUpHandler);
 
 // Mobile movement button functionality
 let leftButtonHeld, rightButtonHeld;
-let mobileMovement = false;
-if (buttonDisplay.getPropertyValue("display") != "none") mobileMovement = true;
+const mobileView = window.matchMedia("(max-width: 600px)");
+mobileView.addEventListener("change", () => {
+    keysPressed = {};
+    leftButtonHeld = false;
+    rightButtonHeld = false;
+});
 
 function keyDownHandler(e) {
   keysPressed[e.key.toLowerCase()] = true;
@@ -102,7 +106,7 @@ function initializeGame() {
 
 function handleMovementInput() {
     // Buttons move the player if in mobile view
-    if (mobileMovement) {
+    if (mobileView.matches) {
         if (leftButtonHeld && !rightButtonHeld) {
             playerXVel = -4 * deltaTimeMultiplier;
             facing = "left";
@@ -230,30 +234,18 @@ function checkBounds() {
 }
 
 function generatePlatforms() {
-    // Platform initialization
-    // Only runs when game first starts
+    // Space starting platforms vertically so they cannot overlap or form clusters.
     if (initializePlatforms) {
-        // Generate 7 platforms on top half of screen
-        for (let i = 0; i < 7; i++) {
-            platforms.push(
-            {x: Math.floor(Math.random() * (gameWindow.width - platWidth)),
-            y: Math.floor(Math.random() * ((gameWindow.height / 2) - platHeight))});
+        let x = playerX + playerWidth / 2 - platWidth / 2;
+        for (let y = gameWindow.height - 20; y >= platHeight; y -= 55 + Math.floor(Math.random() * 16)) {
+            platforms.push({x, y});
+            // Keep the next platform within a comfortable horizontal jump.
+            x = Math.max(0, Math.min(gameWindow.width - platWidth,
+                x + Math.floor(Math.random() * 241) - 120));
         }
-
-        // Generate 15 platforms on bottom half of screen
-        for (let i = 0; i < 15; i++) {
-            platforms.push(
-            {x: Math.floor(Math.random() * (gameWindow.width - platWidth)),
-            y: Math.floor(Math.random() * (gameWindow.height - (gameWindow.height / 2)) + (gameWindow.height / 2)) 
-            });
-        }
-
-        // Sort platforms from highest to lowest y value
-        platforms.sort((a,b) => b.y - a.y);
-
         initializePlatforms = false;
     }
-    // Generate platforms between 30-40 pixels of each other
+    // Generate later platforms about 50–60 pixels apart.
     if (platforms[platforms.length - 1].y > Math.random() * (60-50) + 50) {
         platforms.push(
         {x: Math.floor(Math.random() * (gameWindow.width - platWidth)),
@@ -320,9 +312,9 @@ function killPlayer() {
 function draw(currentTime) {
     // Clear canvas
     ctx.clearRect(0, 0, gameWindow.width, gameWindow.height);
-    // Add cenetered background image
+    // Center the scaled background inside the fixed game coordinates.
     const scaleFactor = Math.max(gameWindow.width / backgroundImg.width, gameWindow.height / backgroundImg.height);
-    ctx.drawImage(backgroundImg, 0 - (backgroundImg.width / 2), 0, 
+    ctx.drawImage(backgroundImg, (gameWindow.width - backgroundImg.width * scaleFactor) / 2, 0,
                 backgroundImg.width * scaleFactor, backgroundImg.height * scaleFactor);
 
     // Matching frame rates

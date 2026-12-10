@@ -7,3 +7,8 @@ CREATE TABLE IF NOT EXISTS scores (
     game4_score INTEGER DEFAULT 0,
     date TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS wordle_words (
+    word TEXT PRIMARY KEY,
+    is_answer INTEGER NOT NULL DEFAULT 0
+);

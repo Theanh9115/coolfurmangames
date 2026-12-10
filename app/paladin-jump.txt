@@ -1,4 +1,4 @@
-<main>
+<main class="paladin-page">
     <section class="game-instructions" aria-labelledby="paladin-instructions-title">
         <details>
             <summary id="paladin-instructions-title">How to play Paladin Jump</summary>
@@ -32,8 +32,8 @@
             <button id="paladin-jump-restart-button">Restart</button>
         </div>
         <div id="paladin-jump-move-buttons">
-            <button id="pj-move-left">←</h1>
-            <button id="pj-move-right">→</h1>
+            <button id="pj-move-left" type="button" aria-label="Move left"><span class="pj-move-arrow" aria-hidden="true">←</span><span>Left</span></button>
+            <button id="pj-move-right" type="button" aria-label="Move right"><span class="pj-move-arrow" aria-hidden="true">→</span><span>Right</span></button>
         </div>
     </div>
 </main> 

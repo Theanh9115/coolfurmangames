@@ -1,10 +1,7 @@
 {% extends "template.html" %}
 
-{% block title %} 
-
-  {{ game_name }} 
-
-{% endblock %}
+{% block title %}{{ game_name | replace('-', ' ') | title }}{% endblock %}
+{% block description %}Play {{ game_name | replace('-', ' ') | title }} and track your personal best score on Cool Furman Games.{% endblock %}
 
 {% block navbar %}
 <nav class="nav-bar">
