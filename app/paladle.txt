@@ -1,14 +1,8 @@
 <main class="wordle-page">
-    <section class="wordle-game" aria-label="Paladle">
-    <p class="wordle-score" aria-live="polite">Score: <span id="wordle-score">0</span></p>
-    <button type="button" class="reset-btn wordle-new-game">New Game</button>
-    <div class="wordle-board" role="group" aria-label="Guess board: six rows of five letters"></div>
-    <p class="wordle-message" role="status"></p>
-    <div class="wordle-keyboard" role="group" aria-label="On-screen keyboard"></div>
-    </section>
+    <h1>Paladle</h1>
     <section class="game-instructions" aria-label="Paladle instructions">
     <details open>
-        <summary>How to Play</summary>
+        <summary>How to Play Paladle</summary>
         <div class="game-instructions-content">
         <p>Guess the hidden five-letter word in six tries.</p>
         <h2>Controls</h2>
@@ -23,5 +17,12 @@
         <p>Each win adds 1 point to your score. Click New Game for a fresh word. Your total is saved for this tab's session and also appears on Local Scores.</p>
         </div>
     </details>
+    </section>
+    <section class="wordle-game" aria-label="Paladle">
+    <p class="wordle-score" aria-live="polite">Score: <span id="wordle-score">0</span></p>
+    <button type="button" class="reset-btn wordle-new-game">New Game</button>
+    <div class="wordle-board" role="group" aria-label="Guess board: six rows of five letters"></div>
+    <p class="wordle-message" role="status"></p>
+    <div class="wordle-keyboard" role="group" aria-label="On-screen keyboard"></div>
     </section>
 </main>

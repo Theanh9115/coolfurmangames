@@ -711,6 +711,7 @@ button {
   width: min(90%, 760px);
   margin: 24px auto 0;
   color: #582c83;
+  margin-bottom: 10px;
 }
 
 .game-instructions details {
